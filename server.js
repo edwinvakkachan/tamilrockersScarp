@@ -36,7 +36,7 @@ message: `♻️♻️♻️ since domain changed, no logs will be displayed`
 });
     }
 
-   await delay(2000)
+   await delay(1000)
 
     const links = await scrapeMalayalamLinks();
 
@@ -94,10 +94,10 @@ message: `🆕 🫛 New link: ${value}`
 }
 
 
-   await delay(2000);
+   await delay(1000);
     await addToTorrent();
 
-    await delay(2000)
+    await delay(1000)
 
     console.log("🆗 Process completed and links are saved in db and added inside the torrent");
   

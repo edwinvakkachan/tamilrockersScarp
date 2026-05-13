@@ -113,7 +113,7 @@ if (!hasLanguage) {
 });
   
     console.log(`\nTotal Found: ${links.size}`);
-    await delay(2000,true);
+    await delay(1000,true);
     return links;
 
   } catch (error) {

@@ -25,7 +25,7 @@ export async function addToTorrent() {
     }
 
     console.log("adding complete");
- await delay(2000);
+ await delay(1000);
  await moveTorrentToTop();
   } catch (error) {
     console.error(error);
