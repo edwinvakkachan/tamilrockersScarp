@@ -10,6 +10,7 @@ import { log } from "./timelog.js";
 import { retry } from "./homeassistant/retryWrapper.js";
 import { publishMessage } from "./queue/publishMessage.js";
 import { initDB } from "./db/db.js";
+import { clearOldmagnets,clearOldprocessed_links } from './clearOldprocessed_links.js';
 
 
 
@@ -108,6 +109,9 @@ message: `🆕 🫛 New link: ${value}`
   5
 );
 
+await clearOldmagnets();
+await delay(1000);
+await clearOldprocessed_links();
 
             await publishMessage({
   message: 'tramil rockers scraping completed successfully 💯'
