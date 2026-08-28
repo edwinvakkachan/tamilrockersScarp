@@ -109,9 +109,9 @@ message: `🆕 🫛 New link: ${value}`
   5
 );
 
-await clearOldmagnets();
-await delay(1000);
-await clearOldprocessed_links();
+// await clearOldmagnets();
+// await delay(1000);
+// await clearOldprocessed_links();
 
             await publishMessage({
   message: 'tramil rockers scraping completed successfully 💯'
