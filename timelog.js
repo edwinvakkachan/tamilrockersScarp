@@ -1,4 +1,3 @@
-import { publishMessage } from "./queue/publishMessage.js";
 
 
 export async function log(message='⌚') {
@@ -7,10 +6,6 @@ export async function log(message='⌚') {
     hour12: false
   });
 
-
-        await publishMessage({
-  message: `👩‍🚒👩‍🚒👩‍🚒 ${time} 👩‍🚒👩‍🚒👩‍🚒`
-});
 
   console.log(`👩‍🚒👩‍🚒👩‍🚒👩‍🚒 ${time} 👩‍🚒👩‍🚒👩‍🚒👩‍🚒`);
 }

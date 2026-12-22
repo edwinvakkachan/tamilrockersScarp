@@ -8,9 +8,7 @@ import { triggerHomeAssistantWebhook,triggerHomeAssistantWebhookWhenErrorOccurs 
 import { insertLinkIfNew } from "./db/db.js";
 import { log } from "./timelog.js";
 import { retry } from "./homeassistant/retryWrapper.js";
-import { publishMessage } from "./queue/publishMessage.js";
 import { initDB } from "./db/db.js";
-import { clearOldmagnets,clearOldprocessed_links } from './clearOldprocessed_links.js';
 
 
 
@@ -21,9 +19,6 @@ async function main() {
 await log();
     console.log("🚀  tamilrockers scraping Process started");
            
-    await publishMessage({
-  message: "🚀  tamilrockers scraping Process started"
-});
     await initDB();
 
     console.log('db is ready');
@@ -32,9 +27,6 @@ await log();
 
     if(result){
       console.log('♻️♻️♻️since domain changed, no logs will be displayed');
-       await publishMessage({
-message: `♻️♻️♻️ since domain changed, no logs will be displayed`
-});
     }
 
    await delay(1000)
@@ -47,9 +39,6 @@ message: `♻️♻️♻️ since domain changed, no logs will be displayed`
 
     if (!links || links.size === 0) {
       console.log("💥 No links found.");
-              await publishMessage({
-  message: "💥 No links found."
-});
       await retry(
   triggerHomeAssistantWebhookWhenErrorOccurs,
   { status: "error" },
@@ -76,9 +65,6 @@ message: `♻️♻️♻️ since domain changed, no logs will be displayed`
 if(!result){
 
   console.log("🫛 🆕 New link:", value);
-      await publishMessage({
-message: `🆕 🫛 New link: ${value}`
-});
 
 }
 
@@ -88,9 +74,6 @@ message: `🆕 🫛 New link: ${value}`
   } catch (err) {
     console.error(`Error processing link: ${value}`);
     console.error(err.message);
-            await publishMessage({
-  message: "❌ Error processing link "
-});
   }
 }
 
@@ -109,13 +92,6 @@ message: `🆕 🫛 New link: ${value}`
   5
 );
 
-// await clearOldmagnets();
-// await delay(1000);
-// await clearOldprocessed_links();
-
-            await publishMessage({
-  message: 'tramil rockers scraping completed successfully 💯'
-});
 
 await log();
 
@@ -125,9 +101,6 @@ process.exit(0)
     console.error("Fatal error in main():");
     console.error(error);
 
-            await publishMessage({
-  message: "❌  Fatal error in main():"
-});
 
       await retry(
   triggerHomeAssistantWebhookWhenErrorOccurs,

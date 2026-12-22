@@ -4,7 +4,6 @@ import pool from "./db/pool.js";
 
 
   
-import { publishMessage } from "./queue/publishMessage.js";
 import { retry } from "./homeassistant/retryWrapper.js";
 import { triggerHomeAssistantWebhookWhenErrorOccurs } from "./homeassistant/homeAssistantWebhook.js";
 
@@ -55,9 +54,6 @@ try {
 
   if (result.rows.length === 0) {
     console.log("☠️ No domain found in DB.");
-        await publishMessage({
-  message: "☠️ No domain found in DB."
-});
     return;
   }
 
@@ -97,18 +93,12 @@ New: ${newDomain}
 Time: ${new Date().toLocaleString()}
 `;
 
-            await publishMessage({
-  message: message
-});
 
     console.log("Domain updated in DB:", newDomain);
 
     return true;
   } else {
 
-            await publishMessage({
-  message: "✔️ Domain unchanged."
-});
     console.log("✔️  Domain unchanged.");
     return false;
   }

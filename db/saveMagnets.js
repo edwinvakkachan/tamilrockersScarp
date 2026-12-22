@@ -16,7 +16,7 @@ export async function saveMagnets(magnetLinks) {
         [magnet]
       );
     } catch (error) {
-        console.error("DB saveMagnets:", err.message);
+        console.error("DB saveMagnets:", error.message);
             await retry(
     triggerHomeAssistantWebhookWhenErrorOccurs,
     { status: "error" },

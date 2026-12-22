@@ -2,7 +2,6 @@ import axios from "axios";
 import { load } from "cheerio";
 import { getBaseUrl } from "./getBaseUrlFromDB.js";
 import { delay } from "./delay.js";
-import { publishMessage } from "./queue/publishMessage.js";
 
 
 
@@ -13,9 +12,6 @@ export async function scrapeMalayalamLinks() {
     const BASE_URL = await getBaseUrl();
 
 console.log(`🍷 current domain is: ${BASE_URL}`);
-        await publishMessage({
-  message: `🍷 current domain is: ${BASE_URL}`
-});
 
     const { data } = await axios.get(BASE_URL, {
       headers: {
