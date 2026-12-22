@@ -2,6 +2,7 @@ import axios from "axios";
 import { load } from "cheerio";
 import { getBaseUrl } from "./getBaseUrlFromDB.js";
 import { delay } from "./delay.js";
+import { getEnabledKeywordRules, matchesKeywordRules } from "./keywords/keywordStore.js";
 
 
 
@@ -20,11 +21,9 @@ console.log(`🍷 current domain is: ${BASE_URL}`);
       timeout: 10000
     });
     const $ = load(data);
-   
+    const keywordRules = await getEnabledKeywordRules();
 
     const links = new Set();
-
-const languageRegex = /\b(malayalam|mal|tamil|tam|hindi|hin)\b/i;
 
 $("a[href]").each((_, element) => {
   const rawHref = $(element).attr("href");
@@ -36,8 +35,6 @@ $("a[href]").each((_, element) => {
     : rawHref;
 
   const lowerHref = href.toLowerCase();
-
-  // const text = $(element).text().trim().toLowerCase();
 
 const anchorText = $(element).text().toLowerCase();
 
@@ -55,55 +52,8 @@ const text = `${prevTitle} ${anchorText}`;
 
 
 
-  // Combine text + URL for single language check
-  const tobesearchableContent = `${text} ${lowerHref}`;
-const searchableContent = tobesearchableContent.replace(/-/g, " ");
-
-
-
-  // Skip PreDVD but not malayalam (URL or title)
- if (searchableContent.includes("predvd")){
-    const isMalayalam =
-  /\bmalayalam\b/.test(searchableContent) ||
-  /\bmal\b/.test(searchableContent);
-
-if (!isMalayalam) {
-  return;
-}
-    };
-
-
-
-
-  // checking enlgish or not 
-  
-  if (lowerHref.includes("english") || text.includes("english")) {
-    
-     if (!/\bmalayalam\b/i.test(searchableContent))
-   { 
-    return;
-   }
-  }
-  
-  if (/\beng\b/i.test(searchableContent)) {
-    if (!/\bmal\b/i.test(searchableContent)){
-
-      return;
-    }
-  } 
-
-  // ignore chinese 
-
-  if (/\bchi\b/i.test(searchableContent)) return;
-
-  
-const hasLanguage = languageRegex.test(searchableContent);
-
-if (!hasLanguage) {
-  if (/\bkannada\b/i.test(searchableContent)) return;
-  if (/\bkan\b/i.test(searchableContent)) return;
-  if (/\btelugu\b/i.test(searchableContent)) return;
-}
+  const searchableContent = `${text} ${lowerHref}`;
+  if (!matchesKeywordRules(searchableContent, keywordRules)) return;
 
   links.add(href);
 });

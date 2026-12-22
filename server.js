@@ -9,6 +9,7 @@ import { insertLinkIfNew } from "./db/db.js";
 import { log } from "./timelog.js";
 import { retry } from "./homeassistant/retryWrapper.js";
 import { initDB } from "./db/db.js";
+import { ensureKeywordRulesTable } from "./keywords/keywordStore.js";
 
 
 
@@ -20,6 +21,7 @@ await log();
     console.log("🚀  tamilrockers scraping Process started");
            
     await initDB();
+    await ensureKeywordRulesTable();
 
     console.log('db is ready');
 
