@@ -59,7 +59,7 @@ try {
 
   const currentDomain = result.rows[0].value;
 
-  console.log(`[${new Date().toISOString()}] Checking ${currentDomain}`);
+  console.log(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false })}] Checking ${currentDomain}`);
 
   const finalUrl = await getFinalUrl(currentDomain);
   if (!finalUrl) return;
@@ -90,7 +90,7 @@ try {
 
 Old: ${currentDomain}
 New: ${newDomain}
-Time: ${new Date().toLocaleString()}
+Time: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false })}
 `;
 
 
