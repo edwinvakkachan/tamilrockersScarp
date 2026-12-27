@@ -16,10 +16,13 @@
     input { min-width: 150px; } input.wide { flex: 1; min-width: 230px; } button { cursor: pointer; background: #155e78; color: white; border-color: #155e78; }
     button.secondary { color: #23404e; background: white; border-color: #bdcbd2; } button.danger { background: #a43434; border-color: #a43434; }
     .rule { display: grid; grid-template-columns: minmax(140px, 1fr) 120px 1fr auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid #e7ecef; }
+    .rule-actions { display: flex; gap: 8px; align-items: center; }
+    .edit-form { display: grid; grid-template-columns: minmax(140px, 1fr) 120px 1fr 1fr auto; gap: 10px; align-items: end; grid-column: 1 / -1; padding: 8px 0; }
+    .edit-form input, .edit-form select { box-sizing: border-box; width: 100%; min-width: 0; }
     .term { font-weight: 650; } .badge { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 99px; font-size: 12px; background: #e5f4eb; color: #17603a; }
     .badge.exclude { background: #fae9e6; color: #8c3025; } .muted { color: #76848c; } .rule p { margin: 2px 0 0; }
     #status { min-height: 24px; color: #17603a; } #status.error { color: #a43434; }
-    @media (max-width: 680px) { .rule { grid-template-columns: 1fr 1fr; } .rule p { grid-column: 1 / -1; } }
+    @media (max-width: 680px) { .rule { grid-template-columns: 1fr 1fr; } .rule p { grid-column: 1 / -1; } .edit-form { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -71,10 +74,31 @@
         const enabled = document.createElement('label'); enabled.textContent = 'Enabled';
         const toggle = document.createElement('input'); toggle.type = 'checkbox'; toggle.checked = rule.enabled !== false; enabled.append(toggle);
         const description = document.createElement('p'); description.textContent = `${rule.description || 'No description'}${rule.overrideKeywords?.length ? ` · Overrides: ${rule.overrideKeywords.join(', ')}` : ''}`; description.className = rule.description ? '' : 'muted';
+        const actions = document.createElement('div'); actions.className = 'rule-actions';
+        const edit = document.createElement('button'); edit.textContent = 'Edit'; edit.className = 'secondary';
         const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.className = 'danger';
         toggle.addEventListener('change', async () => { try { await api(`/api/keywords/${rule._id}`, { method: 'PUT', body: JSON.stringify({ ...rule, enabled: toggle.checked }) }); showStatus('Rule updated.'); } catch (error) { toggle.checked = !toggle.checked; showStatus(error.message, true); } });
         remove.addEventListener('click', async () => { if (!confirm(`Delete the “${rule.keyword}” rule?`)) return; try { await api(`/api/keywords/${rule._id}`, { method: 'DELETE' }); await load(); showStatus('Rule deleted.'); } catch (error) { showStatus(error.message, true); } });
-        row.append(term, enabled, description, remove); rulesBox.append(row);
+        edit.addEventListener('click', () => {
+          const existing = row.querySelector('.edit-form');
+          if (existing) { existing.remove(); edit.textContent = 'Edit'; return; }
+          const form = document.createElement('form'); form.className = 'edit-form';
+          form.innerHTML = '<label>Keyword<input name="keyword" required></label><label>Action<select name="action"><option value="include">Include</option><option value="exclude">Exclude</option></select></label><label>Override keywords<input name="overrideKeywords" placeholder="Comma-separated"></label><label>Description<input name="description"></label><button type="submit">Save changes</button>';
+          form.elements.keyword.value = rule.keyword;
+          form.elements.action.value = rule.action;
+          form.elements.overrideKeywords.value = (rule.overrideKeywords || []).join(', ');
+          form.elements.description.value = rule.description || '';
+          form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const values = new FormData(form);
+            const body = { ...rule, keyword: values.get('keyword'), action: values.get('action'), description: values.get('description'), overrideKeywords: String(values.get('overrideKeywords')).split(',').map(value => value.trim()).filter(Boolean) };
+            try { await api(`/api/keywords/${rule._id}`, { method: 'PUT', body: JSON.stringify(body) }); await load(); showStatus('Rule updated.'); }
+            catch (error) { showStatus(error.message, true); }
+          });
+          row.append(form); edit.textContent = 'Cancel';
+        });
+        actions.append(edit, remove);
+        row.append(term, enabled, description, actions); rulesBox.append(row);
       }
     }
     async function load() { rules = await api('/api/keywords'); render(); }
