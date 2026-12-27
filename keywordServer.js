@@ -44,9 +44,18 @@ const server = createServer(async (request, response) => {
     }
     return json(response, 404, { error: "Not found" });
   } catch (error) {
-    const status = /required|must be|invalid/i.test(error.message) ? 400 : 500;
+    const status = error.code === "23505"
+      ? 409
+      : /required|must be|invalid/i.test(error.message)
+        ? 400
+        : 500;
     console.error("Keyword manager request failed:", error);
-    return json(response, status, { error: status === 500 ? "Request failed" : error.message });
+    const message = status === 409
+      ? "A rule with this keyword already exists."
+      : status === 500
+        ? "The keyword manager could not complete the database request. Check the keyword-manager server logs and database connection."
+        : error.message;
+    return json(response, status, { error: message });
   }
 });
 

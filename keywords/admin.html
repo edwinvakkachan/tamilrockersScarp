@@ -50,7 +50,12 @@
     const headers = () => ({ 'content-type': 'application/json', 'x-admin-token': tokenInput.value });
     function showStatus(message, error = false) { status.textContent = message; status.classList.toggle('error', error); }
     async function api(url, options = {}) {
-      const response = await fetch(url, { ...options, headers: { ...headers(), ...(options.headers || {}) } });
+      let response;
+      try {
+        response = await fetch(url, { ...options, headers: { ...headers(), ...(options.headers || {}) } });
+      } catch {
+        throw new Error('Could not reach the keyword manager. Check that its server is running and this page uses the manager address.');
+      }
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
       return body;
