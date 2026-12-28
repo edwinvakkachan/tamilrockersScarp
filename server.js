@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { extractPage } from "./extractMagnetLink/extractMagnetLink.js";
 import { scrapeMalayalamLinks } from "./extractHomePage.js";
-import { addToTorrent} from "./addTOTorrent.js";
+import { addToTorrent, addMissingMalayalamMoviesToTorrent} from "./addTOTorrent.js";
 import { checkDomain } from "./domainTracker.js";
 import { delay } from "./delay.js";
 import { triggerHomeAssistantWebhook,triggerHomeAssistantWebhookWhenErrorOccurs } from "./homeassistant/homeAssistantWebhook.js";
@@ -82,6 +82,8 @@ if(!result){
 
    await delay(1000);
     await addToTorrent();
+    await delay(1000);
+    await addMissingMalayalamMoviesToTorrent();
 
     await delay(1000)
 
